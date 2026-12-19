@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Check-Click • Jan – Dez 2027</title>
+<link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><path d='M28 52l14 14 30-32' stroke='white' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { sans: ['Inter', 'sans-serif'] },
+    boxShadow: {
+      'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+      'card': '0 2px 10px -1px rgba(15, 23, 42, 0.04)'
+    }
+  }}
+}
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  .shift-btn { transition: all 0.16s cubic-bezier(0.4,0,0.2,1); user-select: none; }
+  .shift-btn:active { transform: scale(0.97); }
+  @keyframes checkPop { 0% { transform: scale(0.75);} 60% { transform: scale(1.15);} 100% { transform: scale(1);} }
+  .animate-pop { animation: checkPop 0.2s ease-out forwards; }
+  .sidebar-overlay { transition: opacity 0.25s ease; }
+  .sidebar-panel { transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+<input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleCSVFileRestore(event)" />
+
+<!-- Overlay do menu lateral -->
+<div id="sidebar-overlay" class="sidebar-overlay fixed inset-0 bg-slate-900/50 z-40 opacity-0 pointer-events-none" onclick="closeSidebar()"></div>
+
+<!-- Menu lateral (sidebar) -->
+<aside id="sidebar" class="sidebar-panel fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-white z-50 shadow-2xl border-r border-slate-200 -translate-x-full flex flex-col">
+  <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white overflow-hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg>
+      </div>
+      <span class="text-sm font-bold text-slate-900">Meses</span>
+    </div>
+    <button onclick="closeSidebar()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer" title="Fechar">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+  <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-2"></nav>
+  <div class="px-5 py-3 border-t border-slate-200 text-[11px] text-slate-400">
+    Janeiro – Dezembro 2027
+  </div>
+</aside>
+
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <!-- Botão hambúrguer -->
+      <button onclick="openSidebar()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title="Selecionar mês">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 overflow-hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+          <path d="m9 16 2 2 4-4"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Check-Click Ponto</h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> Salvo auto
+          </span>
+        </div>
+        <p class="text-xs text-slate-500">Janeiro – Dezembro 2027 • Turnos de 4h</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="exportReport('csv')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer" title="Baixar planilha CSV">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Exportar CSV
+      </button>
+      <button onclick="triggerCSVRestore()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 transition cursor-pointer" title="Importar CSV">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        Restaurar CSV
+      </button>
+      <button onclick="exportReport('txt')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition cursor-pointer" title="Baixar relatório TXT">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        Relatório TXT
+      </button>
+      <button onclick="copySummaryToClipboard()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 transition cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        Copiar Resumo
+      </button>
+      <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        Limpar Tudo
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-8 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-soft">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Acumulado do Período</span>
+          <h2 class="text-base font-bold text-slate-900">Jan – Dez 2027</h2>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-sm font-bold flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span id="stat-total-hours">0h</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70">
+          <div class="flex items-center gap-1.5 text-amber-700 text-xs font-semibold mb-1">☀️ Manhã (08–12)</div>
+          <div id="stat-total-morning" class="text-xl font-extrabold text-amber-950">0</div>
+          <div class="text-[11px] text-amber-700/80">turnos marcados</div>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/70">
+          <div class="flex items-center gap-1.5 text-indigo-700 text-xs font-semibold mb-1">🌤️ Tarde (14–18)</div>
+          <div id="stat-total-afternoon" class="text-xl font-extrabold text-indigo-950">0</div>
+          <div class="text-[11px] text-indigo-700/80">turnos marcados</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+          <div class="flex items-center gap-1.5 text-emerald-700 text-xs font-semibold mb-1">✅ Dias Completos</div>
+          <div id="stat-total-full-days" class="text-xl font-extrabold text-emerald-950">0</div>
+          <div class="text-[11px] text-emerald-700/80">manhã + tarde</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-100/80 border border-slate-200/80">
+          <div class="flex items-center gap-1.5 text-slate-600 text-xs font-semibold mb-1">📊 Total Turnos</div>
+          <div id="stat-total-shifts" class="text-xl font-extrabold text-slate-900">0</div>
+          <div class="text-[11px] text-slate-500">de <span id="stat-total-possible">0</span> possíveis</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-soft flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5">
+            <span id="quick-month-name" class="text-sm font-bold text-slate-800">—</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-700">Mês Exibido</span>
+          </div>
+          <span id="stat-active-hours" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">0h</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between items-center py-1 border-b border-slate-100">
+            <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Manhã (08:00–12:00)</span>
+            <span id="stat-active-morning" class="font-bold text-slate-800">0</span>
+          </div>
+          <div class="flex justify-between items-center py-1 border-b border-slate-100">
+            <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Tarde (14:00–18:00)</span>
+            <span id="stat-active-afternoon" class="font-bold text-slate-800">0</span>
+          </div>
+          <div class="flex justify-between items-center py-1">
+            <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Dias Completos (8h)</span>
+            <span id="stat-active-full" class="font-bold text-emerald-700">0 dias</span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="btn-quick-fill" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">+ Marcar Seg a Sex</button>
+        <button id="btn-quick-clear" class="text-xs font-medium text-slate-400 hover:text-rose-600 cursor-pointer">Limpar Mês</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700"><span>Legenda:</span></div>
+    <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs text-slate-600">
+      <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-amber-500 inline-flex items-center justify-center text-white text-[9px] font-bold">✓</span><span>Manhã <strong>08:00–12:00</strong></span></div>
+      <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-indigo-600 inline-flex items-center justify-center text-white text-[9px] font-bold">✓</span><span>Tarde <strong>14:00–18:00</strong></span></div>
+      <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-emerald-100 border border-emerald-400 inline-block"></span><span>Dia completo (Ambos)</span></div>
+      <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-sky-100 border-2 border-sky-500 inline-block"></span><span>Hoje (08/Jan)</span></div>
+    </div>
+  </section>
+
+  <!-- Aqui aparece APENAS o mês selecionado -->
+  <section id="calendars-container" class="space-y-4"></section>
+</main>
+
+<div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium">
+  <span id="toast-icon" class="text-emerald-400">✓</span>
+  <span id="toast-message">Ação concluída</span>
+</div>
+
+<div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+    </div>
+    <h3 class="text-lg font-bold text-slate-900 mb-1">Limpar todas as marcações?</h3>
+    <p class="text-sm text-slate-600 mb-6">Remove todos os registros de Jan – Dez 2027. Não é possível desfazer.</p>
+    <div class="flex items-center justify-end gap-3">
+      <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">Cancelar</button>
+      <button onclick="confirmResetAll()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">Sim, limpar tudo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TODAY_KEY = '2027-01-08';
+const STORAGE_KEY = 'checkclick_2027_v1';
+const SELECTED_MONTH_KEY = 'checkclick_selected_month_2027_v1';
+
+const MONTHS_CONFIG = [
+  { index: 0,  year: 2027, name: 'Janeiro',   daysCount: 31, id: '2027-01' },
+  { index: 1,  year: 2027, name: 'Fevereiro', daysCount: 28, id: '2027-02' },
+  { index: 2,  year: 2027, name: 'Março',     daysCount: 31, id: '2027-03' },
+  { index: 3,  year: 2027, name: 'Abril',     daysCount: 30, id: '2027-04' },
+  { index: 4,  year: 2027, name: 'Maio',      daysCount: 31, id: '2027-05' },
+  { index: 5,  year: 2027, name: 'Junho',     daysCount: 30, id: '2027-06' },
+  { index: 6,  year: 2027, name: 'Julho',     daysCount: 31, id: '2027-07' },
+  { index: 7,  year: 2027, name: 'Agosto',    daysCount: 31, id: '2027-08' },
+  { index: 8,  year: 2027, name: 'Setembro',  daysCount: 30, id: '2027-09' },
+  { index: 9,  year: 2027, name: 'Outubro',   daysCount: 31, id: '2027-10' },
+  { index: 10, year: 2027, name: 'Novembro',  daysCount: 30, id: '2027-11' },
+  { index: 11, year: 2027, name: 'Dezembro',  daysCount: 31, id: '2027-12' }
+];
+
+const WEEKDAYS_SHORT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const WEEKDAYS_FULL = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+
+let attendanceData = {};
+let selectedMonthIndex = 0;
+let toastTimeout = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') attendanceData = p; }
+  } catch (e) { attendanceData = {}; }
+  try {
+    const s = localStorage.getItem(SELECTED_MONTH_KEY);
+    if (s !== null) {
+      const idx = parseInt(s, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < MONTHS_CONFIG.length) selectedMonthIndex = idx;
+    }
+  } catch (e) {}
+}
+
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(attendanceData)); } catch (e) {} }
+function saveSelectedMonth() { try { localStorage.setItem(SELECTED_MONTH_KEY, String(selectedMonthIndex)); } catch (e) {} }
+
+function formatDateKey(year, monthIndex, day) {
+  return `${year}-${String(monthIndex + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+function getDayState(dateKey) { return attendanceData[dateKey] || { morning: false, afternoon: false }; }
+
+/* ---- Sidebar ---- */
+function openSidebar() {
+  document.getElementById('sidebar').classList.remove('-translate-x-full');
+  const ov = document.getElementById('sidebar-overlay');
+  ov.classList.remove('opacity-0', 'pointer-events-none');
+  ov.classList.add('opacity-100');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  const ov = document.getElementById('sidebar-overlay');
+  ov.classList.add('opacity-0', 'pointer-events-none');
+  ov.classList.remove('opacity-100');
+}
+
+function renderSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = '';
+  MONTHS_CONFIG.forEach((m, idx) => {
+    const isSelected = idx === selectedMonthIndex;
+    let markedDays = 0;
+    Object.entries(attendanceData).forEach(([k, v]) => {
+      if (v && k.startsWith(m.id + '-') && (v.morning || v.afternoon)) markedDays++;
+    });
+    const btn = document.createElement('button');
+    btn.className = `w-full text-left px-5 py-3 flex items-center justify-between hover:bg-slate-50 cursor-pointer border-l-4 ${isSelected ? 'border-indigo-600 bg-indigo-50/70' : 'border-transparent'}`;
+    btn.onclick = () => {
+      selectMonth(idx);
+      closeSidebar();
+    };
+    btn.innerHTML = `
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full ${isSelected ? 'bg-indigo-600' : 'bg-slate-300'}"></span>
+        <span class="text-sm font-semibold ${isSelected ? 'text-indigo-700' : 'text-slate-700'}">${m.name} ${m.year}</span>
+      </div>
+      ${markedDays > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">${markedDays}d</span>` : ''}
+    `;
+    nav.appendChild(btn);
+  });
+}
+
+function selectMonth(index) {
+  if (index < 0 || index >= MONTHS_CONFIG.length) return;
+  selectedMonthIndex = index;
+  saveSelectedMonth();
+  renderCalendars();
+  updateActiveMonthCard();
+  renderSidebar();
+  const el = document.getElementById('calendars-container');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---- Active month card ---- */
+function updateActiveMonthCard() {
+  const cfg = MONTHS_CONFIG[selectedMonthIndex];
+  if (!cfg) return;
+  document.getElementById('quick-month-name').textContent = `${cfg.name} ${cfg.year}`;
+  const stats = { morning: 0, afternoon: 0, full: 0 };
+  Object.entries(attendanceData).forEach(([k, v]) => {
+    if (!v || !k.startsWith(cfg.id + '-')) return;
+    if (v.morning) stats.morning++;
+    if (v.afternoon) stats.afternoon++;
+    if (v.morning && v.afternoon) stats.full++;
+  });
+  const totalShifts = stats.morning + stats.afternoon;
+  document.getElementById('stat-active-morning').textContent = stats.morning;
+  document.getElementById('stat-active-afternoon').textContent = stats.afternoon;
+  document.getElementById('stat-active-full').textContent = `${stats.full} ${stats.full === 1 ? 'dia' : 'dias'}`;
+  document.getElementById('stat-active-hours').textContent = `${totalShifts * 4}h`;
+  document.getElementById('btn-quick-fill').onclick = () => bulkMonthAction(selectedMonthIndex, 'fill-weekdays');
+  document.getElementById('btn-quick-clear').onclick = () => bulkMonthAction(selectedMonthIndex, 'clear');
+}
+
+/* ---- Attendance actions ---- */
+function toggleShift(dateKey, shift) {
+  const cur = getDayState(dateKey);
+  const upd = {
+    morning: shift === 'morning' ? !cur.morning : cur.morning,
+    afternoon: shift === 'afternoon' ? !cur.afternoon : cur.afternoon
+  };
+  if (!upd.morning && !upd.afternoon) delete attendanceData[dateKey];
+  else attendanceData[dateKey] = upd;
+  saveState();
+  updateDayCardUI(dateKey);
+  updateStatistics();
+  renderSidebar();
+}
+
+function toggleBothDay(dateKey) {
+  const cur = getDayState(dateKey);
+  if (cur.morning && cur.afternoon) delete attendanceData[dateKey];
+  else attendanceData[dateKey] = { morning: true, afternoon: true };
+  saveState();
+  updateDayCardUI(dateKey);
+  updateStatistics();
+  renderSidebar();
+}
+
+function toggleWeekRow(dateKeysJson, action) {
+  const dateKeys = JSON.parse(dateKeysJson);
+  dateKeys.forEach(key => {
+    if (action === 'fill') attendanceData[key] = { morning: true, afternoon: true };
+    else delete attendanceData[key];
+    updateDayCardUI(key);
+  });
+  saveState();
+  updateStatistics();
+  renderSidebar();
+  showToast(action === 'fill' ? 'Semana marcada com ambos os turnos!' : 'Semana limpa.');
+}
+
+function bulkMonthAction(monthIndex, action) {
+  const m = MONTHS_CONFIG[monthIndex];
+  if (!m) return;
+  for (let day = 1; day <= m.daysCount; day++) {
+    const dow = new Date(m.year, m.index, day).getDay();
+    const key = formatDateKey(m.year, m.index, day);
+    if (action === 'fill-weekdays') { if (dow >= 1 && dow <= 5) attendanceData[key] = { morning: true, afternoon: true }; }
+    else if (action === 'clear') { delete attendanceData[key]; }
+  }
+  saveState();
+  renderCalendars();
+  updateStatistics();
+  renderSidebar();
+  showToast(action === 'fill-weekdays' ? `Dias úteis de ${m.name} ${m.year} marcados!` : `Marcações de ${m.name} ${m.year} limpas.`);
+}
+
+/* ---- Day card update ---- */
+function updateDayCardUI(dateKey) {
+  const card = document.getElementById(`day-card-${dateKey}`);
+  if (!card) return;
+  const state = getDayState(dateKey);
+  const isBoth = state.morning && state.afternoon;
+  const isToday = dateKey === TODAY_KEY;
+
+  card.classList.remove('bg-white','border-slate-200/90','bg-emerald-50/60','border-emerald-300','ring-1','ring-emerald-200','bg-sky-50/60','border-sky-400','ring-2','ring-sky-400/40');
+  if (isToday) card.classList.add('bg-sky-50/60','border-sky-400','ring-2','ring-sky-400/40');
+  else if (isBoth) card.classList.add('bg-emerald-50/60','border-emerald-300','ring-1','ring-emerald-200');
+  else card.classList.add('bg-white','border-slate-200/90');
+
+  const badge = document.getElementById(`day-badge-${dateKey}`);
+  if (badge) {
+    if (isBoth) { badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-600 text-white'; badge.textContent = '8h • Completo'; }
+    else if (state.morning || state.afternoon) { badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700'; badge.textContent = '4h'; }
+    else { badge.className = 'text-[10px] font-medium px-1.5 py-0.5 rounded-md text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity'; badge.textContent = '0h'; }
+  }
+
+  const qb = document.getElementById(`quick-both-${dateKey}`);
+  if (qb) {
+    qb.title = isBoth ? 'Desmarcar ambos' : 'Marcar ambos (08-12 e 14-18)';
+    qb.className = isBoth ? 'p-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition cursor-pointer' : 'p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 transition cursor-pointer';
+  }
+
+  const mb = document.getElementById(`btn-morning-${dateKey}`);
+  const mc = document.getElementById(`check-morning-${dateKey}`);
+  if (mb && mc) {
+    if (state.morning) {
+      mb.className = 'shift-btn w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-left cursor-pointer bg-amber-500 border-amber-600 text-white shadow-xs';
+      mc.innerHTML = `<svg class="w-3.5 h-3.5 animate-pop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      mc.className = 'w-4 h-4 rounded-md bg-white/25 flex items-center justify-center text-white shrink-0';
+    } else {
+      mb.className = 'shift-btn w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-left cursor-pointer bg-amber-50/60 hover:bg-amber-100/80 border-amber-200/80 text-amber-950';
+      mc.innerHTML = '';
+      mc.className = 'w-4 h-4 rounded-md border-2 border-amber-300 bg-white shrink-0';
+    }
+  }
+
+  const ab = document.getElementById(`btn-afternoon-${dateKey}`);
+  const ac = document.getElementById(`check-afternoon-${dateKey}`);
+  if (ab && ac) {
+    if (state.afternoon) {
+      ab.className = 'shift-btn w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-left cursor-pointer bg-indigo-600 border-indigo-700 text-white shadow-xs';
+      ac.innerHTML = `<svg class="w-3.5 h-3.5 animate-pop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      ac.className = 'w-4 h-4 rounded-md bg-white/25 flex items-center justify-center text-white shrink-0';
+    } else {
+      ab.className = 'shift-btn w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-left cursor-pointer bg-indigo-50/60 hover:bg-indigo-100/80 border-indigo-200/80 text-indigo-950';
+      ac.innerHTML = '';
+      ac.className = 'w-4 h-4 rounded-md border-2 border-indigo-300 bg-white shrink-0';
+    }
+  }
+}
+
+/* ---- Render APENAS o mês selecionado ---- */
+function renderCalendars() {
+  const container = document.getElementById('calendars-container');
+  container.innerHTML = '';
+
+  const month = MONTHS_CONFIG[selectedMonthIndex];
+  if (!month) return;
+
+  const monthSection = document.createElement('div');
+  monthSection.className = 'bg-white rounded-3xl border border-slate-200/90 shadow-soft overflow-hidden';
+
+  const firstDow = new Date(month.year, month.index, 1).getDay();
+  const weeks = [];
+  let curWeek = new Array(firstDow).fill(null);
+  for (let day = 1; day <= month.daysCount; day++) {
+    curWeek.push(day);
+    if (curWeek.length === 7) { weeks.push(curWeek); curWeek = []; }
+  }
+  if (curWeek.length > 0) { while (curWeek.length < 7) curWeek.push(null); weeks.push(curWeek); }
+
+  let gridHTML = '<div class="divide-y divide-slate-200/70">';
+  weeks.forEach((weekDays, wIdx) => {
+    const validKeys = weekDays.filter(d => d !== null).map(d => formatDateKey(month.year, month.index, d));
+    const keysJson = JSON.stringify(validKeys).replace(/'/g, "&#39;");
+
+    gridHTML += `
+      <div class="relative">
+        <div class="px-4 py-1.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span class="font-semibold text-slate-600">Semana ${wIdx + 1}</span>
+          <div class="flex items-center gap-3">
+            <button onclick='toggleWeekRow(${JSON.stringify(keysJson)}, "fill")' class="font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">✓ Marcar semana</button>
+            <button onclick='toggleWeekRow(${JSON.stringify(keysJson)}, "clear")' class="text-slate-400 hover:text-rose-600 cursor-pointer">Limpar</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 p-3 sm:p-4 bg-slate-50/30">
+    `;
+
+    weekDays.forEach((day, colIdx) => {
+      if (day === null) {
+        gridHTML += `<div class="hidden lg:block rounded-2xl bg-slate-100/40 border border-dashed border-slate-200/70 min-h-[148px]"></div>`;
+        return;
+      }
+      const dateKey = formatDateKey(month.year, month.index, day);
+      const state = getDayState(dateKey);
+      const isBoth = state.morning && state.afternoon;
+      const isToday = dateKey === TODAY_KEY;
+      const isWeekend = colIdx === 0 || colIdx === 6;
+      const weekdayName = WEEKDAYS_SHORT[colIdx];
+
+      let cardCls = 'group rounded-2xl p-3 border transition-all flex flex-col justify-between gap-2.5 ';
+      if (isToday) cardCls += 'bg-sky-50/60 border-sky-400 ring-2 ring-sky-400/40';
+      else if (isBoth) cardCls += 'bg-emerald-50/60 border-emerald-300 ring-1 ring-emerald-200';
+      else cardCls += 'bg-white border-slate-200/90 hover:border-slate-300';
+
+      gridHTML += `
+        <div id="day-card-${dateKey}" class="${cardCls}">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-extrabold ${isToday ? 'bg-sky-600 text-white' : isWeekend ? 'bg-slate-100 text-slate-500' : 'bg-slate-900 text-white'}">
+                ${String(day).padStart(2,'0')}
+              </span>
+              <div class="flex flex-col leading-tight">
+                <span class="text-xs font-bold ${isToday ? 'text-sky-800' : isWeekend ? 'text-slate-400' : 'text-slate-700'}">${weekdayName}</span>
+                ${isToday ? '<span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">Hoje</span>' : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <span id="day-badge-${dateKey}" class="${
+                isBoth ? 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-600 text-white' :
+                (state.morning || state.afternoon) ? 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700' :
+                'text-[10px] font-medium px-1.5 py-0.5 rounded-md text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity'
+              }">${isBoth ? '8h • Completo' : (state.morning || state.afternoon) ? '4h' : '0h'}</span>
+              <button id="quick-both-${dateKey}" onclick="toggleBothDay('${dateKey}')" title="${isBoth ? 'Desmarcar ambos' : 'Marcar ambos (08-12 e 14-18)'}" class="${
+                isBoth ? 'p-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 cursor-pointer' : 'p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 cursor-pointer'
+              }">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <button type="button" id="btn-morning-${dateKey}" onclick="toggleShift('${dateKey}','morning')" aria-pressed="${state.morning}" class="shift-btn w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-left cursor-pointer ${
+              state.morning ? 'bg-amber-500 border-amber-600 text-white shadow-xs' : 'bg-amber-50/60 hover:bg-amber-100/80 border-amber-200/80 text-amber-950'
+            }">
+              <div class="flex flex-col leading-tight">
+                <span class="text-[11px] font-bold">08:00 às 12:00</span>
+                <span class="text-[10px] opacity-80">Manhã</span>
+              </div>
+              <span id="check-morning-${dateKey}" class="${state.morning ? 'w-4 h-4 rounded-md bg-white/25 flex items-center justify-center text-white shrink-0' : 'w-4 h-4 rounded-md border-2 border-amber-300 bg-white shrink-0'}">
+                ${state.morning ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </span>
+            </button>
+
+            <button type="button" id="btn-afternoon-${dateKey}" onclick="toggleShift('${dateKey}','afternoon')" aria-pressed="${state.afternoon}" class="shift-btn w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-left cursor-pointer ${
+              state.afternoon ? 'bg-indigo-600 border-indigo-700 text-white shadow-xs' : 'bg-indigo-50/60 hover:bg-indigo-100/80 border-indigo-200/80 text-indigo-950'
+            }">
+              <div class="flex flex-col leading-tight">
+                <span class="text-[11px] font-bold">14:00 às 18:00</span>
+                <span class="text-[10px] opacity-80">Tarde</span>
+              </div>
+              <span id="check-afternoon-${dateKey}" class="${state.afternoon ? 'w-4 h-4 rounded-md bg-white/25 flex items-center justify-center text-white shrink-0' : 'w-4 h-4 rounded-md border-2 border-indigo-300 bg-white shrink-0'}">
+                ${state.afternoon ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+              </span>
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    gridHTML += `</div></div>`;
+  });
+  gridHTML += '</div>';
+
+  const headerHTML = `
+    <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">${month.name} ${month.year}</h2>
+        ${selectedMonthIndex === 0 ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30">Início</span>' : ''}
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="selectMonth(${selectedMonthIndex - 1})" ${selectedMonthIndex === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${selectedMonthIndex === 0 ? 'bg-white/5 text-white/30 cursor-not-allowed' : 'bg-white/10 hover:bg-white/20 text-white cursor-pointer'}" title="Mês anterior">
+          ← Anterior
+        </button>
+        <button onclick="selectMonth(${selectedMonthIndex + 1})" ${selectedMonthIndex === MONTHS_CONFIG.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${selectedMonthIndex === MONTHS_CONFIG.length - 1 ? 'bg-white/5 text-white/30 cursor-not-allowed' : 'bg-white/10 hover:bg-white/20 text-white cursor-pointer'}" title="Próximo mês">
+          Próximo →
+        </button>
+      </div>
+    </div>
+  `;
+
+  const weekdaysHeaderHTML = `
+    <div class="hidden lg:grid grid-cols-7 bg-slate-100/80 border-b border-slate-200/80 text-center py-2.5">
+      ${WEEKDAYS_SHORT.map((d, i) => `<div class="text-xs font-bold uppercase tracking-wider ${i === 0 || i === 6 ? 'text-slate-400' : 'text-slate-600'}">${d}</div>`).join('')}
+    </div>
+  `;
+
+  monthSection.innerHTML = headerHTML + weekdaysHeaderHTML + gridHTML;
+  container.appendChild(monthSection);
+}
+
+/* ---- Stats ---- */
+function updateStatistics() {
+  const stats = { morning: 0, afternoon: 0, full: 0 };
+  Object.entries(attendanceData).forEach(([dateKey, val]) => {
+    if (!val) return;
+    if (val.morning) stats.morning++;
+    if (val.afternoon) stats.afternoon++;
+    if (val.morning && val.afternoon) stats.full++;
+  });
+  const totalShifts = stats.morning + stats.afternoon;
+  let totalPossibleDays = 0;
+  MONTHS_CONFIG.forEach(m => totalPossibleDays += m.daysCount);
+  document.getElementById('stat-total-morning').textContent = stats.morning;
+  document.getElementById('stat-total-afternoon').textContent = stats.afternoon;
+  document.getElementById('stat-total-full-days').textContent = stats.full;
+  document.getElementById('stat-total-shifts').textContent = totalShifts;
+  document.getElementById('stat-total-possible').textContent = totalPossibleDays * 2;
+  document.getElementById('stat-total-hours').textContent = `${totalShifts * 4}h`;
+  updateActiveMonthCard();
+}
+
+/* ---- Reports ---- */
+function buildReportRows() {
+  const rows = [];
+  MONTHS_CONFIG.forEach(m => {
+    for (let day = 1; day <= m.daysCount; day++) {
+      const dateKey = formatDateKey(m.year, m.index, day);
+      const st = getDayState(dateKey);
+      const dow = new Date(m.year, m.index, day).getDay();
+      const formatted = `${String(day).padStart(2,'0')}/${String(m.index + 1).padStart(2,'0')}/${m.year}`;
+      const hours = (st.morning ? 4 : 0) + (st.afternoon ? 4 : 0);
+      rows.push({ dateKey, formatted, monthName: m.name, weekday: WEEKDAYS_FULL[dow], morning: st.morning, afternoon: st.afternoon, hours });
+    }
+  });
+  return rows;
+}
+
+function exportReport(format) {
+  const rows = buildReportRows();
+  const marked = rows.filter(r => r.hours > 0);
+  const totalHours = rows.reduce((a, r) => a + r.hours, 0);
+  let content = '';
+  let mime = 'text/plain;charset=utf-8;';
+  let filename = `check-click-jan-dez-2027.${format}`;
+
+  if (format === 'csv') {
+    mime = 'text/csv;charset=utf-8;';
+    const header = 'Data;Dia da Semana;Mês;Manhã (08:00-12:00);Tarde (14:00-18:00);Total Horas\n';
+    const lines = rows.map(r => `${r.formatted};${r.weekday};${r.monthName};${r.morning ? 'Sim' : 'Não'};${r.afternoon ? 'Sim' : 'Não'};${r.hours}h`).join('\n');
+    content = '\uFEFF' + header + lines;
+  } else {
+    const lines = [
+      '====================================================',
+      'RELATÓRIO DE CHECK-CLICK • JAN – DEZ 2027',
+      '====================================================',
+      `Total de Horas Acumuladas: ${totalHours}h`,
+      `Dias com Registro: ${marked.length} dias`,
+      '----------------------------------------------------',''
+    ];
+    if (marked.length === 0) lines.push('Nenhum turno marcado até o momento.');
+    else marked.forEach(r => {
+      const t = [];
+      if (r.morning) t.push('08:00 às 12:00');
+      if (r.afternoon) t.push('14:00 às 18:00');
+      lines.push(`${r.formatted} (${r.weekday}) -> ${t.join(' + ')} [${r.hours}h]`);
+    });
+    content = lines.join('\n');
+  }
+
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Arquivo ${filename} baixado!`);
+}
+
+function triggerCSVRestore() {
+  const input = document.getElementById('csv-file-input');
+  if (input) { input.value = ''; input.click(); }
+}
+
+function handleCSVFileRestore(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      let text = (e.target.result || '').replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) { showToast('CSV vazio ou inválido.', true); return; }
+      const delim = lines[0].includes(';') ? ';' : ',';
+      const restored = {};
+      let validRows = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(delim).map(c => c.replace(/^"|"$/g, '').trim());
+        if (cols.length < 5) continue;
+        const rawDate = cols[0];
+        let dateKey = null;
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(rawDate)) {
+          const [dd, mm, yy] = rawDate.split('/');
+          dateKey = `${yy}-${mm}-${dd}`;
+        } else if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+          dateKey = rawDate;
+        }
+        if (!dateKey) continue;
+        if (!MONTHS_CONFIG.some(m => dateKey.startsWith(m.id + '-'))) continue;
+        const mVal = cols[3].toLowerCase();
+        const aVal = cols[4].toLowerCase();
+        const isM = ['sim','true','1','x','yes'].includes(mVal);
+        const isA = ['sim','true','1','x','yes'].includes(aVal);
+        validRows++;
+        if (isM || isA) restored[dateKey] = { morning: isM, afternoon: isA };
+      }
+      if (validRows === 0) { showToast('Nenhuma data do período encontrada no CSV.', true); return; }
+      attendanceData = restored;
+      saveState();
+      renderCalendars();
+      updateStatistics();
+      renderSidebar();
+      const total = Object.keys(attendanceData).length;
+      showToast(`CSV restaurado! ${total} ${total === 1 ? 'dia marcado' : 'dias marcados'}.`);
+    } catch (err) {
+      console.error(err);
+      showToast('Erro ao processar o CSV.', true);
+    }
+  };
+  reader.onerror = () => showToast('Não foi possível ler o arquivo.', true);
+  reader.readAsText(file, 'UTF-8');
+}
+
+function copySummaryToClipboard() {
+  const rows = buildReportRows().filter(r => r.hours > 0);
+  const totalHours = rows.reduce((a, r) => a + r.hours, 0);
+  let text = `📅 *Check-Click Jan – Dez 2027*\n⏱️ Total: *${totalHours}h* (${rows.length} dias)\n\n`;
+  if (rows.length === 0) text += 'Nenhum turno marcado ainda.';
+  else rows.forEach(r => {
+    const m = r.morning ? '☀️ 08-12' : '';
+    const a = r.afternoon ? '🌤️ 14-18' : '';
+    const sep = (r.morning && r.afternoon) ? ' | ' : '';
+    text += `• ${r.formatted} (${r.weekday.slice(0,3)}): ${m}${sep}${a} (${r.hours}h)\n`;
+  });
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('Resumo copiado!'); }
+  catch (e) { showToast('Não foi possível copiar.', true); }
+  document.body.removeChild(ta);
+}
+
+/* ---- Reset ---- */
+function openResetModal() { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+function closeResetModal() { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function confirmResetAll() {
+  attendanceData = {};
+  saveState();
+  renderCalendars();
+  updateStatistics();
+  renderSidebar();
+  closeResetModal();
+  showToast('Todas as marcações foram limpas.');
+}
+
+/* ---- Toast ---- */
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-message');
+  const toastIcon = document.getElementById('toast-icon');
+  toastMsg.textContent = msg;
+  toastIcon.textContent = isError ? '!' : '✓';
+  toastIcon.className = isError ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+  toast.classList.remove('translate-y-20', 'opacity-0');
+  toast.classList.add('translate-y-0', 'opacity-100');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.add('translate-y-20', 'opacity-0');
+    toast.classList.remove('translate-y-0', 'opacity-100');
+  }, 2800);
+}
+
+/* ---- Init ---- */
+window.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  renderCalendars();
+  updateStatistics();
+  renderSidebar();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSidebar();
+});
+</script>
+</body>
+</html>

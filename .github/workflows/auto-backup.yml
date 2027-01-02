@@ -1,1 +1,41 @@
+name: Auto Backup e Atualização do Index
 
+on:
+  push:
+    branches: [ main ] # ou master, ajuste conforme sua branch
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0 # Necessário para manter histórico
+
+      - name: Configurar Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Renomear e fazer backup automático
+        run: |
+          # Verifica se existe um arquivo novo (ex: novo.html, update.html, etc)
+          # Aqui você define o nome do arquivo que você vai subir
+          NOVO_ARQUIVO="novo.html" # <-- MUDE AQUI para o nome que você usa
+          
+          if [ -f "$NOVO_ARQUIVO" ]; then
+            # Se index.html existir, renomeia para backup.html
+            if [ -f "index.html" ]; then
+              mv index.html backup.html
+            fi
+            # Renomeia o novo arquivo para index.html
+            mv "$NOVO_ARQUIVO" index.html
+            
+            # Commita as mudanças
+            git add index.html backup.html
+            git commit -m "Auto: Novo index.html e backup atualizado"
+            git push
+          else
+            echo "Nenhum arquivo novo encontrado, nada a fazer."
+          fi

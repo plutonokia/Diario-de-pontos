@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Check-Click • Jan - Dez 2027</title>
+<title>Check-Click • Jan – Dez 2027</title>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><path d='M28 52l14 14 30-32' stroke='white' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -188,7 +188,7 @@ tailwind.config = {
       <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-amber-500 inline-flex items-center justify-center text-white text-[9px] font-bold">✓</span><span>Manhã <strong>08:00–12:00</strong></span></div>
       <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-indigo-600 inline-flex items-center justify-center text-white text-[9px] font-bold">✓</span><span>Tarde <strong>14:00–18:00</strong></span></div>
       <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-emerald-100 border border-emerald-400 inline-block"></span><span>Dia completo (Ambos)</span></div>
-      <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-sky-100 border-2 border-sky-500 inline-block"></span><span>Hoje</span></div>
+      <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-sky-100 border-2 border-sky-500 inline-block"></span><span>Hoje (08/Jan)</span></div>
     </div>
   </section>
 
@@ -216,21 +216,7 @@ tailwind.config = {
 </div>
 
 <script>
-/* ===================== DATA DE HOJE (DINÂMICA) =====================
-   Calcula a data atual do sistema no formato YYYY-MM-DD.
-   Assim o destaque azul ("Hoje") cai sempre no dia real de hoje.
-   Se hoje não estiver dentro do período (Jan–Dez 2027), nenhum dia
-   recebe o destaque — o app continua funcionando normalmente.
-   =================================================================== */
-function getTodayKey() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-const TODAY_KEY = getTodayKey();
-
+const TODAY_KEY = '2027-01-08';
 const STORAGE_KEY = 'checkclick_2027_v1';
 const SELECTED_MONTH_KEY = 'checkclick_selected_month_2027_v1';
 

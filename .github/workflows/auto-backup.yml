@@ -2,40 +2,47 @@ name: Auto Backup e Atualização do Index
 
 on:
   push:
-    branches: [ main ] # ou master, ajuste conforme sua branch
+    branches: [ main ]   # ⚠️ Se sua branch for "master", troque aqui
 
 jobs:
   update-index:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write     # Necessário para o bot poder fazer push
+
     steps:
       - name: Checkout do código
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Necessário para manter histórico
+          fetch-depth: 0
 
       - name: Configurar Git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Renomear e fazer backup automático
+      - name: Renomear novo arquivo e criar backup com data
         run: |
-          # Verifica se existe um arquivo novo (ex: novo.html, update.html, etc)
-          # Aqui você define o nome do arquivo que você vai subir
-          NOVO_ARQUIVO="novo.html" # <-- MUDE AQUI para o nome que você usa
-          
+          # ⚠️ Nome do arquivo que você vai subir sempre que quiser atualizar o site
+          NOVO_ARQUIVO="novo.html"
+
+          # Só executa se o arquivo novo existir
           if [ -f "$NOVO_ARQUIVO" ]; then
-            # Se index.html existir, renomeia para backup.html
+
+            # 1) Se já existe index.html, renomeia para backup com data e hora
             if [ -f "index.html" ]; then
-              mv index.html backup.html
+              DATA=$(date +%Y%m%d-%H%M%S)
+              mv index.html "backup-${DATA}.html"
+              echo "Backup criado: backup-${DATA}.html"
             fi
-            # Renomeia o novo arquivo para index.html
+
+            # 2) O novo arquivo vira o index principal
             mv "$NOVO_ARQUIVO" index.html
-            
-            # Commita as mudanças
-            git add index.html backup.html
-            git commit -m "Auto: Novo index.html e backup atualizado"
+
+            # 3) Commit e push de tudo
+            git add -A
+            git commit -m "Auto: atualiza index.html e cria backup com data"
             git push
           else
-            echo "Nenhum arquivo novo encontrado, nada a fazer."
+            echo "Nenhum arquivo '$NOVO_ARQUIVO' encontrado. Nada a fazer."
           fi
